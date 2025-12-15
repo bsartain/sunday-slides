@@ -30,6 +30,7 @@ export async function fetchMarkdownList(path: string = "") {
   // Filter only markdown files
   return files
     .filter((file: any) => file.name.endsWith(".md"))
+    .sort((item: any) => item.order)
     .map((file: any) => ({
       name: file.name,
       url: file.download_url,
