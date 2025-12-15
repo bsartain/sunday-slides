@@ -1,18 +1,40 @@
+import { Fragment } from "react/jsx-runtime";
 import Image from "next/image";
+import { fetchMarkdownList } from "@/lib/github";
+import matter from "gray-matter";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
-export default function Home() {
+type Post = {
+  name: string;
+  content: string;
+  data: any;
+};
+
+export default async function Home() {
+  const files = await fetchMarkdownList("posts");
+
+  const posts = await Promise.all(
+    files.map(async (file: any) => {
+      const res = await fetch(file.url);
+      const text = await res.text();
+      const { content, data } = matter(text);
+      return { name: file.name, content, data };
+    })
+  );
+  console.log("🚀 ~ Home ~ posts:", posts);
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
+        <Image className="dark:invert" src="/next.svg" alt="Next.js logo" width={100} height={20} priority />
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
+          {posts.map((post: any, index: number) => {
+            return (
+              <Fragment key={index}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+              </Fragment>
+            );
+          })}
           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
             To get started, edit the page.tsx file.
           </h1>
@@ -41,13 +63,7 @@ export default function Home() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
+            <Image className="dark:invert" src="/vercel.svg" alt="Vercel logomark" width={16} height={16} />
             Deploy Now
           </a>
           <a
