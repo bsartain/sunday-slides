@@ -39,7 +39,10 @@ export async function getStaticProps({ params }: any) {
   return {
     props: {
       content,
-      data,
+      data: {
+        ...data,
+        date: data.date ? data.date.toString() : null,
+      },
     },
     revalidate: 60,
   };
